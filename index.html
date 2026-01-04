@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe – Very Hard AI</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  text-align: center;
+  background: #f4f4f4;
+  margin: 0;
+  padding: 10px;
+}
+
+h1 {
+  margin: 10px 0;
+}
+
+.ad-box {
+  width: 320px;
+  height: 50px;
+  margin: 10px auto;
+}
+
+.game-container {
+  width: 300px;
+  margin: 20px auto;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.cell {
+  width: 100px;
+  height: 100px;
+  background: white;
+  font-size: 42px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.cell:hover {
+  background: #eaeaea;
+}
+
+button {
+  margin-top: 15px;
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Tic Tac Toe (Very Hard)</h1>
+
+<!-- 🔼 TOP AD -->
+<div class="ad-box">
+<script>
+atOptions = {
+  'key' : '8dc76dba5d9a9e958f2ecc01da1bfa34',
+  'format' : 'iframe',
+  'height' : 50,
+  'width' : 320,
+  'params' : {}
+};
+</script>
+<script src="https://www.highperformanceformat.com/8dc76dba5d9a9e958f2ecc01da1bfa34/invoke.js"></script>
+</div>
+
+<!-- 🎮 GAME -->
+<div class="game-container">
+  <div class="board" id="board">
+    <div class="cell" data-index="0"></div>
+    <div class="cell" data-index="1"></div>
+    <div class="cell" data-index="2"></div>
+    <div class="cell" data-index="3"></div>
+    <div class="cell" data-index="4"></div>
+    <div class="cell" data-index="5"></div>
+    <div class="cell" data-index="6"></div>
+    <div class="cell" data-index="7"></div>
+    <div class="cell" data-index="8"></div>
+  </div>
+  <button onclick="resetGame()">Restart Game</button>
+</div>
+
+<!-- 🔽 BOTTOM AD -->
+<div class="ad-box">
+<script>
+atOptions = {
+  'key' : '8dc76dba5d9a9e958f2ecc01da1bfa34',
+  'format' : 'iframe',
+  'height' : 50,
+  'width' : 320,
+  'params' : {}
+};
+</script>
+<script src="https://www.highperformanceformat.com/8dc76dba5d9a9e958f2ecc01da1bfa34/invoke.js"></script>
+</div>
+
+<script>
+const human = "X";
+const ai = "O";
+let board = ["","","","","","","","",""];
+let gameOver = false;
+
+const winCombos = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+const cells = document.querySelectorAll(".cell");
+
+cells.forEach(cell => {
+  cell.addEventListener("click", () => {
+    let index = cell.dataset.index;
+    if (board[index] === "" && !gameOver) {
+      makeMove(index, human);
+      if (!gameOver) {
+        setTimeout(() => {
+          let bestMove = minimax(board, ai).index;
+          makeMove(bestMove, ai);
+        }, 300);
+      }
+    }
+  });
+});
+
+function makeMove(index, player) {
+  board[index] = player;
+  cells[index].innerHTML = player;
+
+  if (checkWin(board, player)) {
+    alert(player === human ? "You Win! 😲" : "Computer Wins 🤖");
+    gameOver = true;
+  } else if (board.every(cell => cell !== "")) {
+    alert("Draw!");
+    gameOver = true;
+  }
+}
+
+function checkWin(board, player) {
+  return winCombos.some(combo =>
+    combo.every(index => board[index] === player)
+  );
+}
+
+function minimax(newBoard, player) {
+  let emptySpots = newBoard
+    .map((v, i) => v === "" ? i : null)
+    .filter(v => v !== null);
+
+  if (checkWin(newBoard, human)) return {score: -10};
+  if (checkWin(newBoard, ai)) return {score: 10};
+  if (emptySpots.length === 0) return {score: 0};
+
+  let moves = [];
+
+  for (let i of emptySpots) {
+    let move = {};
+    move.index = i;
+    newBoard[i] = player;
+
+    if (player === ai) {
+      move.score = minimax(newBoard, human).score;
+    } else {
+      move.score = minimax(newBoard, ai).score;
+    }
+
+    newBoard[i] = "";
+    moves.push(move);
+  }
+
+  let bestMove;
+  if (player === ai) {
+    let bestScore = -Infinity;
+    moves.forEach((move, i) => {
+      if (move.score > bestScore) {
+        bestScore = move.score;
+        bestMove = i;
+      }
+    });
+  } else {
+    let bestScore = Infinity;
+    moves.forEach((move, i) => {
+      if (move.score < bestScore) {
+        bestScore = move.score;
+        bestMove = i;
+      }
+    });
+  }
+
+  return moves[bestMove];
+}
+
+function resetGame() {
+  board = ["","","","","","","","",""];
+  cells.forEach(cell => cell.innerHTML = "");
+  gameOver = false;
+}
+</script>
+
+</body>
+</html>
